@@ -1,0 +1,57 @@
+> python -m pytest test_incident_detector.py -v
+Exit: 0
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/mad-410un24g/project
+collecting ... collected 5 items
+
+test_incident_detector.py::test_multiple_logins_detection PASSED         [ 20%]
+test_incident_detector.py::test_unusual_time_login PASSED                [ 40%]
+test_incident_detector.py::test_no_incidents PASSED                      [ 60%]
+test_incident_detector.py::test_mixed_events PASSED                      [ 80%]
+test_incident_detector.py::test_file_processing PASSED                   [100%]
+
+============================== 5 passed in 0.04s ===============================
+
+> python test_incident_detector.py
+Exit: 0
+✓ Multiple logins detection test passed
+✓ Unusual time login test passed
+✓ No incidents test passed
+✓ Mixed events test passed
+✓ File processing test passed
+All tests passed!
+
+CLI demonstration (exit 0)
+
+Output file: results.json
+{
+  "timestamp": "2026-12-23T04:38:26.529684",
+  "incidents": [
+    {
+      "type": "multiple_logins",
+      "description": "Multiple login attempts from same IP in short time",
+      "severity": "medium",
+      "suggested_action": "Investigate and consider blocking IP",
+      "timestamp": "2026-12-23T10:04:00+00:00",
+      "details": {
+        "ip": "192.168.1.100",
+        "user": "admin",
+        "count": 2
+      }
+    },
+    {
+      "type": "unusual_time_login",
+      "description": "Login at unusual time",
+      "severity": "low",
+      "suggested_action": "Verify user identity",
+      "timestamp": "2026-12-23T02:00:00+00:00",
+      "details": {
+        "ip": "192.168.1.101",
+        "user": "user1",
+        "time": "02:00"
+      }
+    }
+  ]
+}
