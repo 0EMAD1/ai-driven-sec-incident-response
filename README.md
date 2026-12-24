@@ -1,76 +1,28 @@
-# AI-Driven Security Incident Response Toolkit
+﻿# Security Incident Response Toolkit
 
-## Problem
+Review exported authentication events locally, produce prioritized findings, and see the evidence behind each recommendation. The toolkit reads event files and produces a report. It does not take action on accounts, sessions, or hosts.
 
-Security incidents require rapid detection, analysis, and response to minimize damage. Traditional approaches often lack automation and AI assistance for timely incident handling.
+## Quick start
 
-## Solution
+Requires Python 3.10 or newer. No external packages are needed.
 
-This toolkit provides an offline solution that uses AI models to detect anomalies and automate initial responses to security incidents.
-
-## Quick Start
-
-```bash
+```powershell
 python incident_detector.py --input-file test_data.json --output-file results.json
+python -m unittest test_triage
+python -X utf8 test_incident_detector.py
 ```
 
-## Features
+Use a JSON object containing an `events` list. Each login needs a timezone-aware ISO 8601 `timestamp`, `source_ip`, `user`, and a `status` of `success` or `failure`. The optional `host` separates activity from different systems. Timestamps are normalized to UTC. Invalid rows are counted and reported by row number.
 
-- Automated detection of anomalous behavior patterns
-- Initial response suggestions based on detected incidents
-- Offline operation with no internet dependency
-- Synthetic data testing capabilities
-
-## Architecture
-
-The toolkit consists of:
-1. Data ingestion module for parsing security logs and events
-2. AI model for anomaly detection
-3. Response engine that suggests actions based on detected incidents
-4. Output formatter for generating incident reports
-
-## Tradeoffs
-
-- Offline operation limits access to real-time threat intelligence
-- Synthetic data testing may not fully represent real-world scenarios
-- AI models are pre-trained and cannot be updated in the offline environment
-
-## Limits
-
-- Only supports JSON-formatted security event data
-- No integration with live security tools or APIs
-- Limited to predefined incident types
-
-## Test Instructions
-
-```bash
-python -m pytest test_incident_detector.py -v
-```
-
-## Example Usage
-
-```python
-from incident_detector import detect_incidents
-
-data = {
-    "events": [
-        {"timestamp": "2026-12-23T10:00:00Z", "source_ip": "192.168.1.100", "user": "admin", "action": "login", "status": "success"},
-        {"timestamp": "2026-12-23T10:05:00Z", "source_ip": "192.168.1.100", "user": "admin", "action": "login", "status": "success"}
-    ]
-}
-
-incidents = detect_incidents(data)
-print(incidents)
-```
+The detector groups identical source IPs, accounts, and hosts. It identifies repeat successful logins, bursts of three failures within five minutes, successes after a failure burst, and sign-ins outside 06:00–22:59 UTC. Findings are triage leads and should be checked against ordinary account activity. NAT, shared accounts, and shift work can create false positives.
 
 <!-- MAD verified demos -->
-## Verified demonstrations
+## Verification and project evidence
 
-These screenshots and recordings are captured from the actual running project during sandbox verification.
+The sandbox tests passed. [Read the verification transcript](demo/verification.txt).
 
-**Verification:** All configured tests and the demonstration completed successfully. [View the test transcript](demo/verification.txt).
 
-- [Watch the recorded demonstration](demo/cli-demo.webm)
-![Verified demonstration: screen-cli](demo/screen-cli.png)
+### Evidence from earlier milestones
 
-- [terminal.txt](demo/terminal.txt)
+- [cli-demo.webm](demo/cli-demo.webm)
+- [screen-cli.png](demo/screen-cli.png)

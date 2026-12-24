@@ -1,94 +1,113 @@
+﻿import argparse
 import json
-import sys
-from datetime import datetime, timedelta
-from collections import defaultdict
+from collections import defaultdict, deque
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from ipaddress import ip_address
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Login:
+    time: datetime
+    ip: str
+    user: str
+    status: str
+    host: str
+
+
+def parse_login(event):
+    if not isinstance(event, dict):
+        raise ValueError("expected an event object")
+    if event.get("action", "login") != "login":
+        return None
+    status = event.get("status", "success").lower()
+    if status not in ("success", "failure"):
+        raise ValueError("status must be success or failure")
+    time = datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
+    if time.tzinfo is None:
+        raise ValueError("timestamp must specify a timezone")
+    user = event["user"].strip()
+    if not user:
+        raise ValueError("user is empty")
+    return Login(
+                     time.astimezone(timezone.utc), str(ip_address(event["source_ip"])),
+                     user, status, event.get("host", "").strip())
+
 
 class IncidentDetector:
-    def __init__(self):
-        self.incident_types = {
-            'multiple_logins': {
-                'description': 'Multiple login attempts from same IP in short time',
-                'severity': 'medium',
-                'suggested_action': 'Investigate and consider blocking IP'
-            },
-            'unusual_time_login': {
-                'description': 'Login at unusual time',
-                'severity': 'low',
-                'suggested_action': 'Verify user identity'
-            }
-        }
+    """Analyze read-only authentication telemetry and return triage recommendations."""
+
+    def analyze(self, data):
+        events = data.get("events", [])
+        if not isinstance(events, list):
+            raise ValueError("events must be a list")
+        logins, rejected = [], []
+        for index, event in enumerate(events, 1):
+            try:
+                login = parse_login(event)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                rejected.append({"row": index, "reason": "invalid login fields"})
+                continue
+            if login is not None:
+                logins.append(login)
+
+        incidents = []
+        recent = defaultdict(lambda: (deque(), deque()))
+        for login in sorted(dict.fromkeys(logins), key=lambda event: event.time):
+            successes, failures = recent[login.host, login.ip, login.user.casefold()]
+            cutoff = login.time - timedelta(minutes=5)
+            for window in (successes, failures):
+                while window and window[0] < cutoff:
+                    window.popleft()
+            if login.status == "failure":
+                failures.append(login.time)
+                if len(failures) == 3:
+                    incidents.append(self.alert(login, "failed_login_burst", "medium", len(failures),
+                                                "Check the account and correlate failures in source logs."))
+                continue
+            if len(failures) >= 3:
+                incidents.append(self.alert(login, "success_after_failures", "high", len(failures),
+                                            "Verify the sign-in with the account owner and review the session."))
+                failures.clear()
+            successes.append(login.time)
+            if len(successes) == 2:
+                incidents.append(self.alert(login, "multiple_logins", "medium", len(successes),
+                                            "Compare the sessions with expected authentication activity."))
+            if login.time.hour < 6 or login.time.hour >= 23:
+                incidents.append(self.alert(login, "unusual_time_login", "low", 1,
+                                            "Confirm whether the sign-in matches the user's working hours."))
+        return {"events_read": len(events), "valid_logins": len(set(logins)),
+                "rejected": rejected, "incidents": incidents}
+
+    @staticmethod
+    def alert(login, kind, severity, count, guidance):
+        return {"type": kind, "severity": severity, "description": kind.replace("_", " ").capitalize(),
+                "timestamp": login.time.isoformat(), "suggested_action": guidance,
+                "details": {"ip": login.ip, "user": login.user, "host": login.host,
+                            "count": count, "time": login.time.strftime("%H:%M")}}
 
     def detect_incidents(self, data):
-        incidents = []
-        events = data.get('events', [])
-        
-        # Group events by IP and user
-        ip_user_events = defaultdict(list)
-        for event in events:
-            key = (event['source_ip'], event['user'])
-            ip_user_events[key].append(event)
-        
-        # Check for multiple logins from same IP
-        for (ip, user), user_events in ip_user_events.items():
-            if len(user_events) > 1:
-                # Check time difference between events
-                timestamps = [datetime.fromisoformat(e['timestamp'].replace('Z', '+00:00')) 
-                              for e in user_events]
-                timestamps.sort()
-                
-                # If first and last event are within 5 minutes, flag as multiple login
-                if timestamps[-1] - timestamps[0] <= timedelta(minutes=5):
-                    incidents.append({
-                        'type': 'multiple_logins',
-                        'description': self.incident_types['multiple_logins']['description'],
-                        'severity': self.incident_types['multiple_logins']['severity'],
-                        'suggested_action': self.incident_types['multiple_logins']['suggested_action'],
-                        'timestamp': timestamps[-1].isoformat(),
-                        'details': {
-                            'ip': ip,
-                            'user': user,
-                            'count': len(user_events)
-                        }
-                    })
-        
-        # Check for unusual time logins
-        for event in events:
-            timestamp = datetime.fromisoformat(event['timestamp'].replace('Z', '+00:00'))
-            hour = timestamp.hour
-            if hour < 6 or hour > 22:
-                incidents.append({
-                    'type': 'unusual_time_login',
-                    'description': self.incident_types['unusual_time_login']['description'],
-                    'severity': self.incident_types['unusual_time_login']['severity'],
-                    'suggested_action': self.incident_types['unusual_time_login']['suggested_action'],
-                    'timestamp': timestamp.isoformat(),
-                    'details': {
-                        'ip': event['source_ip'],
-                        'user': event['user'],
-                        'time': timestamp.strftime('%H:%M')
-                    }
-                })
-        
-        return incidents
+        return self.analyze(data)["incidents"]
 
     def process_file(self, input_file, output_file):
-        with open(input_file, 'r') as f:
-            data = json.load(f)
-        
-        incidents = self.detect_incidents(data)
-        
-        result = {
-            'timestamp': datetime.now().isoformat(),
-            'incidents': incidents
-        }
-        
-        with open(output_file, 'w') as f:
-            json.dump(result, f, indent=2)
+        result = self.analyze(json.loads(Path(input_file).read_text(encoding="utf-8-sig")))
+        result["timestamp"] = datetime.now(timezone.utc).isoformat()
+        if Path(input_file).resolve() == Path(output_file).resolve():
+            raise ValueError("output must be separate from the source log")
+        Path(output_file).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
-if __name__ == '__main__':
-    if len(sys.argv) != 5 or sys.argv[1] != '--input-file' or sys.argv[3] != '--output-file':
-        print('Usage: python incident_detector.py --input-file <input.json> --output-file <output.json>')
-        sys.exit(1)
-    
-    detector = IncidentDetector()
-    detector.process_file(sys.argv[2], sys.argv[4])
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-file", required=True)
+    parser.add_argument("--output-file", required=True)
+    args = parser.parse_args()
+    try:
+        IncidentDetector().process_file(args.input_file, args.output_file)
+    except (OSError, ValueError, AttributeError) as exc:
+        parser.exit(2, f"Analysis failed: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
