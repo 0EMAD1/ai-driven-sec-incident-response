@@ -13,7 +13,7 @@ test_sliding_window_and_duplicate_handling (test_triage.DetectionTests.test_slid
 test_sources_on_separate_hosts_are_not_merged (test_triage.DetectionTests.test_sources_on_separate_hosts_are_not_merged) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.004s
+Ran 11 tests in 0.003s
 
 OK
 

@@ -2,12 +2,13 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass(frozen=True)
 class Profile:
     hours: frozenset
-    trained_through: object
+    trained_through: datetime
 
 
 def fit_profiles(logins, minimum=12):

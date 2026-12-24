@@ -1,6 +1,5 @@
 ﻿import json
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from incident_detector import IncidentDetector
 

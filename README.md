@@ -44,13 +44,16 @@ python analyst_report.py --input results.json --output triage.html
 
 For a synthetic demo, run `python analyst_report.py --demo 8000` and open `http://127.0.0.1:8000/`. The demo binds to loopback and does not accept uploads.
 
+Read the [analyst runbook](RUNBOOK.md) for case preparation, troubleshooting, and review steps.
+
 <!-- MAD verified demos -->
 ## Verification and project evidence
 
 The sandbox tests passed. [Read the verification transcript](demo/verification.txt).
 
+![Execution flow based on the files in this milestone](demo/screen-architecture.png)
+
 
 ### Evidence from earlier milestones
 
 - [cli-demo.webm](demo/cli-demo.webm)
-- [screen-cli.png](demo/screen-cli.png)
