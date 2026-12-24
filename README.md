@@ -34,6 +34,16 @@ Pass a reviewed historical export with `--baseline-file history.ndjson`. The too
 
 Run `python evaluate.py` for the labeled fixture report. This deliberately small, synthetic set measures regression behavior. It cannot establish field accuracy. The import contract follows Microsoft’s public [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) and [4625](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) schemas. Validate thresholds with reviewed logs from your own environment before production use.
 
+## Review findings in a browser
+
+Create a self-contained HTML file from an existing report and open it locally. The report shows severity, account, source, time, and a suggested next check.
+
+```powershell
+python analyst_report.py --input results.json --output triage.html
+```
+
+For a synthetic demo, run `python analyst_report.py --demo 8000` and open `http://127.0.0.1:8000/`. The demo binds to loopback and does not accept uploads.
+
 <!-- MAD verified demos -->
 ## Verification and project evidence
 

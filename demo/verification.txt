@@ -1,5 +1,7 @@
 > python -m unittest discover -v
 Exit: 0
+test_empty_report_has_an_empty_state (test_analyst_report.ReportTests.test_empty_report_has_an_empty_state) ... ok
+test_escapes_event_fields_and_offers_severity_filters (test_analyst_report.ReportTests.test_escapes_event_fields_and_offers_severity_filters) ... ok
 test_duplicate_history_does_not_meet_sample_floor (test_baseline.BaselineTests.test_duplicate_history_does_not_meet_sample_floor) ... ok
 test_labeled_cases (test_baseline.BaselineTests.test_labeled_cases) ... ok
 test_ndjson_recovers_after_bad_record (test_event_inputs.ImportTests.test_ndjson_recovers_after_bad_record) ... ok
@@ -11,7 +13,7 @@ test_sliding_window_and_duplicate_handling (test_triage.DetectionTests.test_slid
 test_sources_on_separate_hosts_are_not_merged (test_triage.DetectionTests.test_sources_on_separate_hosts_are_not_merged) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.003s
+Ran 11 tests in 0.004s
 
 OK
 
