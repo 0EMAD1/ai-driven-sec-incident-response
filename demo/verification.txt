@@ -1,12 +1,15 @@
 > python -m unittest discover -v
 Exit: 0
+test_ndjson_recovers_after_bad_record (test_event_inputs.ImportTests.test_ndjson_recovers_after_bad_record) ... ok
+test_windows_xml_rejects_document_types (test_event_inputs.ImportTests.test_windows_xml_rejects_document_types) ... ok
+test_windows_xml_target_identity_and_utc (test_event_inputs.ImportTests.test_windows_xml_target_identity_and_utc) ... ok
 test_failed_logins_and_follow_on_success (test_triage.DetectionTests.test_failed_logins_and_follow_on_success) ... ok
 test_invalid_and_unrelated_events_do_not_poison_batch (test_triage.DetectionTests.test_invalid_and_unrelated_events_do_not_poison_batch) ... ok
 test_sliding_window_and_duplicate_handling (test_triage.DetectionTests.test_sliding_window_and_duplicate_handling) ... ok
 test_sources_on_separate_hosts_are_not_merged (test_triage.DetectionTests.test_sources_on_separate_hosts_are_not_merged) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.001s
+Ran 7 tests in 0.005s
 
 OK
 

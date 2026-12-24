@@ -16,6 +16,18 @@ Use a JSON object containing an `events` list. Each login needs a timezone-aware
 
 The detector groups identical source IPs, accounts, and hosts. It identifies repeat successful logins, bursts of three failures within five minutes, successes after a failure burst, and sign-ins outside 06:00–22:59 UTC. Findings are triage leads and should be checked against ordinary account activity. NAT, shared accounts, and shift work can create false positives.
 
+## Import existing telemetry
+
+Input format is detected by extension. Use `--format` if your export uses a different extension.
+
+| Input | Expected format |
+| --- | --- |
+| `.json` | An array of normalized events or an object with an `events` array |
+| `.ndjson`, `.jsonl` | One normalized event per line |
+| `.xml` | Windows Security events in Event Viewer XML format. Event IDs 4624 and 4625 map to success and failure. |
+
+For Windows, export only the events you need from Event Viewer or generate XML using authorized `Get-WinEvent` access. The parser uses the target account and source IP and keeps the computer name for correlation. Local-only records without a source address are reported as invalid rows. Keep input and output files in your local case folder.
+
 <!-- MAD verified demos -->
 ## Verification and project evidence
 

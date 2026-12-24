@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 from pathlib import Path
 
+from event_inputs import load_events
+
 
 @dataclass(frozen=True)
 class Login:
@@ -90,8 +92,8 @@ class IncidentDetector:
     def detect_incidents(self, data):
         return self.analyze(data)["incidents"]
 
-    def process_file(self, input_file, output_file):
-        result = self.analyze(json.loads(Path(input_file).read_text(encoding="utf-8-sig")))
+    def process_file(self, input_file, output_file, input_format="auto"):
+        result = self.analyze(load_events(input_file, input_format))
         result["timestamp"] = datetime.now(timezone.utc).isoformat()
         if Path(input_file).resolve() == Path(output_file).resolve():
             raise ValueError("output must be separate from the source log")
@@ -102,9 +104,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-file", required=True)
     parser.add_argument("--output-file", required=True)
+    parser.add_argument('--format', choices=('auto', 'json', 'ndjson', 'windows-xml'), default='auto')
     args = parser.parse_args()
     try:
-        IncidentDetector().process_file(args.input_file, args.output_file)
+        IncidentDetector().process_file(args.input_file, args.output_file, args.format)
     except (OSError, ValueError, AttributeError) as exc:
         parser.exit(2, f"Analysis failed: {exc}\n")
 
