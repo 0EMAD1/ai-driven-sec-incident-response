@@ -11,9 +11,11 @@ test_failed_logins_and_follow_on_success (test_triage.DetectionTests.test_failed
 test_invalid_and_unrelated_events_do_not_poison_batch (test_triage.DetectionTests.test_invalid_and_unrelated_events_do_not_poison_batch) ... ok
 test_sliding_window_and_duplicate_handling (test_triage.DetectionTests.test_sliding_window_and_duplicate_handling) ... ok
 test_sources_on_separate_hosts_are_not_merged (test_triage.DetectionTests.test_sources_on_separate_hosts_are_not_merged) ... ok
+test_export_to_json_to_analyst_report (test_workflow.DefensiveWorkflowTests.test_export_to_json_to_analyst_report) ... ok
+test_refuses_to_overwrite_the_input_log (test_workflow.DefensiveWorkflowTests.test_refuses_to_overwrite_the_input_log) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.003s
+Ran 13 tests in 0.693s
 
 OK
 
@@ -72,3 +74,5 @@ Exit: 0
   "false_positive": 0,
   "false_negative": 0
 }
+
+Browser demonstration passed

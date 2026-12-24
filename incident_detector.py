@@ -1,4 +1,6 @@
-﻿import argparse
+﻿"""Analyze authentication logs locally and write a JSON triage report."""
+
+import argparse
 import json
 from collections import defaultdict, deque
 from dataclasses import dataclass
@@ -127,6 +129,8 @@ def main():
     parser.add_argument('--baseline-file', help='Reviewed historical login exports')
     args = parser.parse_args()
     try:
+        if args.baseline_file and Path(args.baseline_file).resolve() == Path(args.output_file).resolve():
+            raise ValueError('output must be separate from the baseline log')
         history = load_events(args.baseline_file).get('events', []) if args.baseline_file else []
         if not isinstance(history, list):
             raise ValueError('baseline events must be a list')

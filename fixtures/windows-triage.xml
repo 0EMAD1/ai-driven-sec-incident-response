@@ -1,0 +1,22 @@
+﻿<Events xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <Event>
+    <System><EventID>4625</EventID><TimeCreated SystemTime="2026-12-23T10:00:00Z"/><Computer>workstation.example</Computer></System>
+    <EventData><Data Name="TargetDomainName">EXAMPLE</Data><Data Name="TargetUserName">analyst</Data><Data Name="IpAddress">192.0.2.45</Data></EventData>
+  </Event>
+  <Event>
+    <System><EventID>4625</EventID><TimeCreated SystemTime="2026-12-23T10:01:00Z"/><Computer>workstation.example</Computer></System>
+    <EventData><Data Name="TargetDomainName">EXAMPLE</Data><Data Name="TargetUserName">analyst</Data><Data Name="IpAddress">192.0.2.45</Data></EventData>
+  </Event>
+  <Event>
+    <System><EventID>4625</EventID><TimeCreated SystemTime="2026-12-23T10:02:00Z"/><Computer>workstation.example</Computer></System>
+    <EventData><Data Name="TargetDomainName">EXAMPLE</Data><Data Name="TargetUserName">analyst</Data><Data Name="IpAddress">192.0.2.45</Data></EventData>
+  </Event>
+  <Event>
+    <System><EventID>4624</EventID><TimeCreated SystemTime="2026-12-23T10:03:00Z"/><Computer>workstation.example</Computer></System>
+    <EventData><Data Name="TargetDomainName">EXAMPLE</Data><Data Name="TargetUserName">analyst</Data><Data Name="IpAddress">192.0.2.45</Data></EventData>
+  </Event>
+  <Event>
+    <System><EventID>4624</EventID><TimeCreated SystemTime="2026-12-23T10:04:00Z"/><Computer>workstation.example</Computer></System>
+    <EventData><Data Name="TargetDomainName">EXAMPLE</Data><Data Name="TargetUserName">service-account</Data><Data Name="IpAddress">192.0.2.46</Data></EventData>
+  </Event>
+</Events>

@@ -46,14 +46,45 @@ For a synthetic demo, run `python analyst_report.py --demo 8000` and open `http:
 
 Read the [analyst runbook](RUNBOOK.md) for case preparation, troubleshooting, and review steps.
 
+## Reproduce the defensive exercise
+
+The [synthetic Windows export](fixtures/windows-triage.xml) contains five records. Three failures followed by a successful login on the same account and workstation produce two findings. An unrelated, routine account remains absent from the findings.
+
+```powershell
+python incident_detector.py --input-file fixtures/windows-triage.xml --output-file results.json
+python analyst_report.py --input results.json --output triage.html
+python -m unittest test_workflow -v
+```
+
+The end-to-end test invokes both entry points and verifies the exact findings, the severity labels, and the source file’s integrity.
+
+## Data flow
+
+```mermaid
+flowchart LR
+    Export[Authentication export] --> Import[Normalize and validate events]
+    Import --> Rules[Correlate logins and failures]
+    History[Reviewed earlier login history] --> Profiles[Fit account and host profiles]
+    Profiles --> Rules
+    Rules --> JSON[Local JSON findings]
+    JSON --> Report[Offline analyst report]
+```
+
 <!-- MAD verified demos -->
 ## Verification and project evidence
 
 The sandbox tests passed. [Read the verification transcript](demo/verification.txt).
 
-![Execution flow based on the files in this milestone](demo/screen-architecture.png)
+The demonstration below was captured from the running project in the Docker sandbox.
 
+- [Watch the recorded demonstration](demo/demo.webm)
+![Verified demonstration: interaction-1](demo/interaction-1.png)
 
-### Evidence from earlier milestones
+![Verified demonstration: interaction-2](demo/interaction-2.png)
 
-- [cli-demo.webm](demo/cli-demo.webm)
+![Verified demonstration: interaction-3](demo/interaction-3.png)
+
+![Verified demonstration: interaction-4](demo/interaction-4.png)
+
+![Verified demonstration: screen-1](demo/screen-1.png)
+
