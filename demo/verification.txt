@@ -1,5 +1,7 @@
 > python -m unittest discover -v
 Exit: 0
+test_duplicate_history_does_not_meet_sample_floor (test_baseline.BaselineTests.test_duplicate_history_does_not_meet_sample_floor) ... ok
+test_labeled_cases (test_baseline.BaselineTests.test_labeled_cases) ... ok
 test_ndjson_recovers_after_bad_record (test_event_inputs.ImportTests.test_ndjson_recovers_after_bad_record) ... ok
 test_windows_xml_rejects_document_types (test_event_inputs.ImportTests.test_windows_xml_rejects_document_types) ... ok
 test_windows_xml_target_identity_and_utc (test_event_inputs.ImportTests.test_windows_xml_target_identity_and_utc) ... ok
@@ -9,7 +11,7 @@ test_sliding_window_and_duplicate_handling (test_triage.DetectionTests.test_slid
 test_sources_on_separate_hosts_are_not_merged (test_triage.DetectionTests.test_sources_on_separate_hosts_are_not_merged) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.005s
+Ran 9 tests in 0.003s
 
 OK
 
@@ -21,3 +23,50 @@ Exit: 0
 ✓ Mixed events test passed
 ✓ File processing test passed
 All tests passed!
+
+> python evaluate.py
+Exit: 0
+{
+  "cases": [
+    {
+      "case": "known night shift",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "case": "new work hour",
+      "expected": [
+        "novel_login_hour"
+      ],
+      "observed": [
+        "novel_login_hour"
+      ]
+    },
+    {
+      "case": "unverified login burst",
+      "expected": [
+        "failed_login_burst"
+      ],
+      "observed": [
+        "failed_login_burst"
+      ]
+    },
+    {
+      "case": "missing history at night",
+      "expected": [
+        "unusual_time_login"
+      ],
+      "observed": [
+        "unusual_time_login"
+      ]
+    },
+    {
+      "case": "baseline later than target",
+      "expected": [],
+      "observed": []
+    }
+  ],
+  "true_positive": 3,
+  "false_positive": 0,
+  "false_negative": 0
+}

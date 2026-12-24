@@ -7,6 +7,7 @@ from ipaddress import ip_address
 from pathlib import Path
 
 from event_inputs import load_events
+from login_baseline import fit_profiles
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,17 @@ def parse_login(event):
 
 class IncidentDetector:
     """Analyze read-only authentication telemetry and return triage recommendations."""
+
+    def __init__(self, baseline_events=None):
+        historical_logins = []
+        for event in baseline_events or []:
+            try:
+                login = parse_login(event)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+            if login is not None:
+                historical_logins.append(login)
+        self.profiles = fit_profiles(historical_logins)
 
     def analyze(self, data):
         events = data.get("events", [])
@@ -76,7 +88,14 @@ class IncidentDetector:
             if len(successes) == 2:
                 incidents.append(self.alert(login, "multiple_logins", "medium", len(successes),
                                             "Compare the sessions with expected authentication activity."))
-            if login.time.hour < 6 or login.time.hour >= 23:
+            profile = self.profiles.get((login.host, login.user.casefold()))
+            if profile and login.time > profile.trained_through:
+                if login.time.hour not in profile.hours:
+                    finding = self.alert(login, "novel_login_hour", "low", 1,
+                                         "Compare this UTC hour with the account's historical login schedule.")
+                    finding["details"]["historical_hours_utc"] = sorted(profile.hours)
+                    incidents.append(finding)
+            elif login.time.hour < 6 or login.time.hour >= 23:
                 incidents.append(self.alert(login, "unusual_time_login", "low", 1,
                                             "Confirm whether the sign-in matches the user's working hours."))
         return {"events_read": len(events), "valid_logins": len(set(logins)),
@@ -105,9 +124,13 @@ def main():
     parser.add_argument("--input-file", required=True)
     parser.add_argument("--output-file", required=True)
     parser.add_argument('--format', choices=('auto', 'json', 'ndjson', 'windows-xml'), default='auto')
+    parser.add_argument('--baseline-file', help='Reviewed historical login exports')
     args = parser.parse_args()
     try:
-        IncidentDetector().process_file(args.input_file, args.output_file, args.format)
+        history = load_events(args.baseline_file).get('events', []) if args.baseline_file else []
+        if not isinstance(history, list):
+            raise ValueError('baseline events must be a list')
+        IncidentDetector(history).process_file(args.input_file, args.output_file, args.format)
     except (OSError, ValueError, AttributeError) as exc:
         parser.exit(2, f"Analysis failed: {exc}\n")
 

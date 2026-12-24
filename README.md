@@ -28,6 +28,12 @@ Input format is detected by extension. Use `--format` if your export uses a diff
 
 For Windows, export only the events you need from Event Viewer or generate XML using authorized `Get-WinEvent` access. The parser uses the target account and source IP and keeps the computer name for correlation. Local-only records without a source address are reported as invalid rows. Keep input and output files in your local case folder.
 
+## Fit and evaluate a login-hour baseline
+
+Pass a reviewed historical export with `--baseline-file history.ndjson`. The toolkit learns the set of UTC login hours for each host and account from at least 12 distinct successful historical events. It uses that profile only on events newer than the training data. The resulting finding contains the observed time and the historical hours for review. Accounts without sufficient history use the fixed UTC rule.
+
+Run `python evaluate.py` for the labeled fixture report. This deliberately small, synthetic set measures regression behavior. It cannot establish field accuracy. The import contract follows Microsoft’s public [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) and [4625](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) schemas. Validate thresholds with reviewed logs from your own environment before production use.
+
 <!-- MAD verified demos -->
 ## Verification and project evidence
 
